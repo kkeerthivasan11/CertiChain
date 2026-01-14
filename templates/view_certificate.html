@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Verified Certificate: {{ cert.recipient_name }}</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ✅ FIX: Corrected Tailwind CSS CDN link -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Optional: Tailwind Dark Mode Configuration -->
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#2563eb',
+                },
+            },
+        },
+    }
+</script>
+
+<style>
+    body {
+        font-family: ui-sans-serif, system-ui;
+        background-color: #f0f4f8;
+        min-height: 100vh;
+    }
+    .report-container {
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background-color: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .download-btn {
+        transition: all 0.2s ease-in-out;
+    }
+    .download-btn:hover {
+        box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.1),
+                    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transform: translateY(-4px);
+    }
+    /* Style for embedded PDF viewer */
+    .pdf-viewer {
+        width: 100%;
+        height: 60vh; /* Make PDF frame tall enough to be useful */
+        min-height: 400px;
+    }
+</style>
+
+</head>
+
+<body class="p-4 md:p-8 bg-gray-100 dark:bg-gray-900 dark:text-gray-100 transition-all duration-500">
+
+<div class="report-container bg-white dark:bg-gray-800">
+
+    <!-- ✅ Header -->
+    <header class="text-center mb-8">
+        <h1 class="text-4xl font-extrabold text-gray-800 dark:text-gray-100 mb-2">
+            Verification Successful
+        </h1>
+        <div class="inline-flex items-center p-3 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full">
+            <span class="text-lg font-bold">✓ Certificate VALID & Integrity Confirmed</span>
+        </div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-3">
+            This file matches the immutable record on the CertiChain blockchain.
+        </p>
+    </header>
+
+    <!-- ✅ Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- Left Column: Details -->
+        <div class="space-y-6">
+            <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-700 pb-2 mb-4">
+                Issuance Details
+            </h2>
+
+            <!-- Recipient + Course -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-xl border border-gray-200 dark:border-gray-600">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <strong class="block text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">Recipient Name:</strong>
+                        <p class="text-xl font-bold text-gray-800 dark:text-gray-100">{{ cert.recipient_name }}</p>
+                    </div>
+                    <div>
+                        <strong class="block text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">Course / Event:</strong>
+                        <p class="text-xl font-bold text-gray-800 dark:text-gray-100">{{ cert.course_name }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue Date + ID -->
+            <div class="bg-white dark:bg-gray-700 p-5 rounded-xl border border-gray-200 dark:border-gray-600">
+                <strong class="block text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">Issue Date:</strong>
+                <p class="text-lg font-medium text-gray-700 dark:text-gray-200 mb-4">{{ cert.issue_date }}</p>
+
+                <strong class="block text-xs uppercase text-gray-500 dark:text-gray-400 mb-1">CertiChain ID (Short):</strong>
+                <code class="text-xl font-mono text-gray-800 dark:text-gray-100 break-all">{{ cert.certichain_id[:6] }}</code>
+                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Full Hash: {{ cert.certichain_id }}</p>
+            </div>
+
+            <!-- QR Verification -->
+            <div class="text-center mt-6">
+                <h3 class="text-md font-semibold mb-2 text-gray-700 dark:text-gray-200">Verify via QR Code</h3>
+                <div class="flex justify-center">
+                    <img 
+                        src="https://api.qrserver.com/v1/create-qr-code/?data={{ request.url }}&size=120x120" 
+                        alt="QR Verification"
+                        class="border rounded-lg p-2 bg-white dark:bg-gray-600"
+                    >
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    Scan to verify certificate authenticity online.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: Certificate Image -->
+        <section class="full-certificate text-center">
+            <h2 class="text-2xl font-semibold text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-700 pb-2 mb-4">
+                Original Stamped Certificate
+            </h2>
+            
+            <!-- CONDITIONAL LOGIC FOR PDF/IMAGE -->
+            <div class="max-w-xl mx-auto border rounded-lg p-2 shadow-inner overflow-hidden">
+                {% if cert.final_file_path.lower().endswith(('.pdf')) %}
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">PDF files cannot be stamped, but integrity is verified. Preview below (if supported by your browser).</p>
+                    <!-- Embed the PDF using an iframe for preview -->
+                    <iframe src="{{ preview_url }}" class="pdf-viewer rounded-md" frameborder="0"></iframe>
+                {% else %}
+                    <!-- Image preview (used for PNG/JPG) -->
+                    <img src="{{ preview_url }}" alt="Stamped Certificate" class="w-full h-auto rounded">
+                {% endif %}
+            </div>
+            
+            <a href="{{ download_url }}" download 
+                class="download-btn mt-6 inline-flex items-center justify-center py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-colors">
+                Download Final File
+            </a>
+
+            <!-- Debug Info -->
+            <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">
+                DEBUG Path: <a href="{{ preview_url }}" target="_blank" class="underline">{{ preview_url }}</a>
+            </p>
+        </section>
+    </div>
+
+    <!-- ✅ Footer -->
+    <footer class="text-center mt-8 text-sm text-gray-500 dark:text-gray-400">
+        <p>Verification powered by <strong>Python</strong>, <strong>Flask</strong>, and a <strong>Custom Blockchain Engine</strong>.</p>
+    </footer>
+</div>
+
+<!-- Optional: Dark Mode Toggle -->
+<div class="fixed bottom-6 right-6">
+    <button 
+        onclick="document.body.classList.toggle('dark')" 
+        class="bg-gray-800 text-white px-3 py-2 rounded-lg shadow hover:bg-gray-700 transition-all text-sm">
+        Toggle Dark Mode
+    </button>
+</div>
+
+</body>
+</html>

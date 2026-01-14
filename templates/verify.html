@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Certificate | CertiVerify</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen font-sans">
+
+<div class="bg-white shadow-lg rounded-2xl p-8 max-w-md w-full">
+    <h1 class="text-3xl font-bold text-blue-600 mb-6 text-center">🔍 Verify Certificate</h1>
+
+    <p class="text-center text-gray-600 mb-6">
+        Enter your <span class="font-semibold">CertiChain ID</span> to check the validity of your certificate.
+    </p>
+
+    <form id="verifyForm" class="space-y-4">
+        <input
+            type="text"
+            id="certichain_id"
+            name="certichain_id"
+            value="{{ certichain_id }}"
+            placeholder="Enter 6 or 64 digit ID"
+            maxlength="64"
+            required
+            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 text-lg"
+        >
+
+        <button
+            type="submit"
+            class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors duration-300"
+        >
+            Check Verification Status
+        </button>
+    </form>
+
+    <!-- Result Box -->
+    <div id="result" class="mt-6">
+        <div id="error" class="hidden p-4 rounded-lg text-center text-lg font-medium"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById('verifyForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const certichain_id = document.getElementById('certichain_id').value.trim();
+    const errorDiv = document.getElementById('error');
+
+    errorDiv.className = 'p-4 rounded-lg text-center text-lg font-medium bg-blue-100 text-blue-700';
+    errorDiv.textContent = '🔎 Searching... Please wait.';
+    errorDiv.classList.remove('hidden');
+
+    try {
+        const response = await fetch('/check_verification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `certichain_id=${certichain_id}`
+        });
+        const data = await response.json();
+
+        if (response.ok && data.status === 'SUCCESS' && data.redirect_url) {
+            window.location.href = data.redirect_url;
+        } else {
+            errorDiv.className = 'p-4 rounded-lg text-center text-lg font-medium';
+            if (data.status === 'FAIL') {
+                errorDiv.classList.add('bg-red-100', 'text-red-700');
+                errorDiv.textContent = '❌ ' + data.message;
+            } else if (data.status === 'TAMPERED') {
+                errorDiv.classList.add('bg-yellow-100', 'text-yellow-800');
+                errorDiv.textContent = '⚠️ Integrity Check Failed: ' + data.message;
+            } else {
+                errorDiv.classList.add('bg-red-100', 'text-red-700');
+                errorDiv.textContent = '❌ ' + (data.message || 'An unexpected verification error occurred.');
+            }
+        }
+    } catch (err) {
+        errorDiv.className = 'p-4 rounded-lg text-center text-lg font-medium bg-red-100 text-red-700';
+        errorDiv.textContent = '❌ A network error occurred. Please check your server connection.';
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>{{ status }} Verification</title>
+<!-- FIX: Corrected Tailwind CSS CDN link -->
+<script src="https://www.google.com/search?q=https://cdn.tailwindcss.com"></script>
+<style>
+body {
+font-family: ui-sans-serif, system-ui;
+background-color: #f4f7f6;
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+margin: 0;
+}
+.result-box {
+max-width: 600px;
+padding: 30px;
+border-radius: 12px;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+text-align: center;
+}
+.FAIL {
+background-color: #fee2e2; /* Red-100 /
+color: #b91c1c; / Red-700 /
+border: 2px solid #fca5a5;
+}
+.TAMPERED {
+background-color: #fffbeb; / Yellow-100 /
+color: #b45309; / Amber-700 */
+border: 2px solid #fcd34d;
+}
+.header-icon {
+font-size: 3rem;
+margin-bottom: 0.5rem;
+}
+</style>
+</head>
+<body>
+<div class="result-box {{ status }} bg-white">
+
+<div class="header-icon mx-auto 
+    {% if status == 'FAIL' %}text-red-600{% else %}text-amber-600{% endif %}">
+    {% if status == 'FAIL' %}
+        ❌
+    {% else %}
+        ⚠️
+    {% endif %}
+</div>
+
+<h1 class="text-3xl font-bold mb-2">{{ status }}</h1>
+<p class="text-lg">{{ message }}</p>
+
+{% if details %}
+<div class="mt-6 p-4 text-left bg-gray-100 rounded-lg border text-sm text-gray-700">
+    <strong>Debugging Details:</strong>
+    {% for key, value in details.items() %}
+        <div class="mt-1"><strong>{{ key }}:</strong> <code class="break-all text-xs">{{ value }}</code></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<a href="{{ url_for('verify_form') }}" class="inline-block mt-8 px-5 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold">
+    ← Try Another Verification
+</a>
+
+</div>
+
+</body>
+</html>

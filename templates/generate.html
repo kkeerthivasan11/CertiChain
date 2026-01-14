@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Issue Certificate</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+    <h1 class="mb-4">Issue New Certificate (Admin: {{ session['username'] }})</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container mb-3">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}" role="alert">
+                    {{ message | safe }}
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('generate_form') }}" class="card p-4 shadow">
+        <div class="mb-3">
+            <label for="name" class="form-label">Recipient Name:</label>
+            <input type="text" id="name" name="name" class="form-control" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="course" class="form-label">Course/Event Name:</label>
+            <input type="text" id="course" name="course" class="form-control" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="date" class="form-label">Issue Date:</label>
+            <input type="date" id="date" name="date" class="form-control" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Generate & Record on Blockchain</button>
+        <a href="{{ url_for('logout') }}" class="btn btn-link mt-2">Logout</a>
+    </form>
+</body>
+</html>
